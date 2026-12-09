@@ -18,7 +18,7 @@ import sys
 
 import finch_client
 import withholding_check
-from oa_client import OAClient
+from oa_client import OAClient, format_trust
 
 STATUS = {"ok": "✅", "warn": "⚠️ "}
 
@@ -33,7 +33,7 @@ def run(source: str, oa: OAClient) -> None:
         skill = oa.get_skill(slug) if slug else {}
 
         v = withholding_check.check(f, skill)
-        trust = f"tier {v.get('tier')}" + (f", signed off by {v['verifier']}" if v.get("verifier") else "")
+        trust = format_trust(v, live=oa.live)
         print(f"    OpenAccountants → {v.get('oa_skill_name') or 'payroll rules'}  ({trust})")
         for c in v["checks"]:
             mark = STATUS.get(c["status"], "")
@@ -43,7 +43,7 @@ def run(source: str, oa: OAClient) -> None:
 
 def main(argv: list[str]) -> int:
     oa = OAClient()
-    mode = "LIVE" if oa.live else "MOCK (set OA_MCP_TOKEN + FINCH_ACCESS_TOKEN to go live)"
+    mode = "LIVE" if oa.live else "MOCK (bundled sample fixture; set OA_MCP_TOKEN + FINCH_ACCESS_TOKEN for live MCP rules)"
     print(f"Finch → OpenAccountants · payroll-withholding demo  [{mode}]")
     here = os.path.dirname(os.path.abspath(__file__))
     source = argv[1] if len(argv) > 1 else os.path.join(here, "samples", "pay_statements.json")

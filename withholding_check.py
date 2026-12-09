@@ -7,7 +7,7 @@ Tax missed above $200k.
 
 DELIBERATE SCOPE: employee-side FICA only (not federal/state income-tax tables,
 SUTA, garnishments, etc.). Production leans on the full OA skill + an agent step;
-the named-CPA sign-off makes the verdict relianceable.
+inspect the live skill's approval metadata before relying on outputs.
 """
 
 from __future__ import annotations
@@ -22,7 +22,8 @@ def check(facts: dict, oa_skill: dict) -> dict:
     ss = rules.get("social_security", {})
     mc = rules.get("medicare", {})
     base = {"oa_skill": oa_skill.get("slug"), "oa_skill_name": oa_skill.get("name"),
-            "tier": oa_skill.get("tier"), "verifier": oa_skill.get("verifier")}
+            "tier": oa_skill.get("tier"), "verifier": oa_skill.get("verifier"),
+            "approval": oa_skill.get("approval")}
 
     gross = facts["gross"]
     ytd = facts["ytd_prior_gross"]
